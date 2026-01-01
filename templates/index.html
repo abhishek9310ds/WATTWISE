@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Wattwise</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="{{ url_for('static', filename='main.js') }}" defer></script>
+</head>
+<body>
+<div class="container">
+    <header class="header">
+        <div class="header-content">
+            <h1 class="logo">⚡ Wattwise</h1>
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+        </div>
+        <p class="subtitle">Intelligent Energy Consumption Forecasting</p>
+    </header>
+    <main class="main-content">
+        <section class="upload-section">
+            <h2>Upload Energy Data</h2>
+            <div class="upload-box" id="clickUpload">
+                <input type="file" id="fileInput" accept=".csv" hidden>
+                <p>📁 Click to upload CSV file</p>
+                <small>Format: timestamp, consumption</small>
+            </div>
+            <div id="uploadStatus"></div>
+        </section>
+        <section class="forecast-section">
+            <h2>Generate Forecast</h2>
+            <div class="forecast-controls">
+                <select id="forecastDays">
+                    <option value="7">7 Days</option>
+                    <option value="14">14 Days</option>
+                    <option value="30">30 Days</option>
+                </select>
+                <button id="generateForecastBtn">Generate</button>
+            </div>
+            <div id="forecastChart"></div>
+        </section>
+        <section class="comparison-section">
+            <h2>Historical vs Forecast Comparison</h2>
+            <div id="comparisonChart"></div>
+        </section>
+        <section class="time-series-section">
+            <h2>Time Series Analysis</h2>
+            <div id="timeSeriesChart"></div>
+        </section>
+        <section class="usage-section">
+            <h2>Usage by Hour (Bar Chart)</h2>
+            <div id="usageBarChart"></div>
+        </section>
+        <section class="dashboard">
+            <div class="dashboard-grid">
+                <div class="card"><h3>Model Explanation</h3><div id="explanationChart"></div><p id="explanationText"></p></div>
+                <div class="card"><h3>Waste Alerts</h3><div id="wasteAlerts"></div></div>
+            </div>
+        </section>
+        <section class="tips-section">
+            <h2>Energy-Saving Tips</h2>
+            <div class="tips-grid" id="tipsGrid"></div>
+        </section>
+    </main>
+    <footer class="footer">
+        <p>&copy; 2025 Wattwise.</p>
+    </footer>
+</div>
+</body>
+</html>

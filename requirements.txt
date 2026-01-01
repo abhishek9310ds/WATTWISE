@@ -1,0 +1,10 @@
+Flask
+gunicorn
+numpy
+pandas
+tensorflow
+statsmodels
+scikit-learn
+shap
+plotly
+openpyxl

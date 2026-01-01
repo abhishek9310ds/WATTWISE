@@ -1,0 +1,140 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+    --primary: #00a884;
+    --secondary: #0066b3;
+    --bg: #f8fafb;
+    --surface: #fff;
+    --text: #1a1a1a;
+    --border: #e0e0e0;
+}
+body.dark-mode {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --text: #e6edf3;
+    --border: #30363d;
+}
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: all 0.3s;
+    line-height: 1.6;
+}
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+.header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff;
+    padding: 34px 24px 25px 24px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+    margin-bottom: 40px;
+}
+.header-content {
+    display: flex; justify-content: space-between; align-items: center;
+}
+.logo { font-size: 2em; font-weight: 700; }
+.theme-toggle {
+    background: rgba(255,255,255,0.13);
+    border: none; border-radius: 6px;
+    padding: 9px 15px; font-size: 1.1em;
+    cursor: pointer; transition: 0.19s;
+}
+.theme-toggle:hover { background: rgba(255,255,255,0.23); }
+.subtitle { margin-top: 11px; font-size: 1em; opacity: 0.96; }
+.main-content { display: grid; gap: 36px; }
+section {
+    background: var(--surface); padding: 23px; border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06); transition: box-shadow .25s;
+}
+section:hover { box-shadow: 0 5px 18px rgba(0,0,0,0.10);}
+h2, h3 { color: var(--primary); }
+.upload-box {
+    border: 3px dashed var(--primary); border-radius: 8px;
+    padding: 38px 14px; text-align: center; cursor: pointer;
+    background: linear-gradient(45deg, rgba(0,168,132,0.06),transparent);
+    transition: border-color 0.2s, background 0.18s;
+}
+.upload-box:hover {
+    border-color: var(--secondary);
+    background: linear-gradient(45deg, rgba(0,102,179,0.10),transparent);
+}
+.upload-box p { font-size: 1.12em; font-weight: 500; }
+.upload-box small { color: #999; }
+.forecast-controls {
+    display: flex; gap: 12px; margin-bottom: 17px;
+}
+select, button {
+    padding: 11px 16px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 1em; cursor: pointer;
+    transition: all 0.17s;
+}
+button {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff; font-weight: 600; border: none;
+}
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,168,132,0.21);
+}
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+.card {
+    background: var(--bg);
+    padding: 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+}
+.tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(218px, 1fr));
+    gap: 15px;
+}
+.tip-card {
+    background: linear-gradient(135deg, rgba(0,168,132,0.08), rgba(0,102,179,0.09));
+    padding: 16px;
+    border-radius: 7px;
+    border-left: 4px solid var(--primary);
+    transition: box-shadow .18s, transform .2s;
+}
+.tip-card:hover {
+    box-shadow: 0 8px 19px rgba(0,168,132,0.13);
+    transform: translateY(-3px);
+}
+.tip-card h4 { color: var(--primary); margin-bottom: 7px; }
+.alert {
+    background: linear-gradient(135deg, rgba(255,107,107,0.095), transparent);
+    padding: 10px;
+    border-left: 3px solid #ff6b6b;
+    margin-bottom: 8px;
+    border-radius: 4px;
+}
+.success-message {
+    background: linear-gradient(135deg, rgba(0,168,132,0.07), transparent);
+    color: var(--primary); padding: 8px; border-radius: 5px; margin-top: 7px;
+}
+.error-message {
+    background: linear-gradient(135deg, rgba(255,107,107,0.07), transparent);
+    color: #ff6b6b; padding: 8px; border-radius: 5px; margin-top: 7px;
+}
+.footer {
+    text-align: center; padding: 18px; color: #999;
+    border-top: 1px solid var(--border); margin-top: 34px;
+}
+@media (max-width: 900px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+    .container { padding: 6px;}
+    .header { padding: 16px 7px;}
+    .dashboard-grid,.tips-grid { grid-template-columns: 1fr;}
+    section { padding: 10px;}
+    .theme-toggle { padding: 7px 11px;}
+    .upload-box { padding: 18px 7px;}
+}
