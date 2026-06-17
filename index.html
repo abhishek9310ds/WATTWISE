@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Usage Forecasting</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="{{ url_for('static', filename='main.js') }}" defer></script>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <i class="fas fa-bolt logo-icon"></i>
+                <span class="logo-text">Energy Forecast</span>
+            </div>
+            <p class="logo-subtitle">Student Project</p>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item active" data-page="executive">
+                <i class="fas fa-chart-line"></i>
+                <span>Overview</span>
+            </li>
+            <li class="nav-item" data-page="consumption">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Patterns</span>
+            </li>
+            <li class="nav-item" data-page="waste">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Anomalies</span>
+            </li>
+            <li class="nav-item" data-page="forecast">
+                <i class="fas fa-brain"></i>
+                <span>Forecast</span>
+            </li>
+            <li class="nav-item" data-page="optimization">
+                <i class="fas fa-chart-pie"></i>
+                <span>Costs</span>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button class="upload-trigger" id="uploadTrigger">
+                <i class="fas fa-upload"></i>
+                <span>Upload Data</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title" id="pageTitle">Executive Overview</h1>
+            </div>
+            <div class="header-right">
+                <div class="status-indicator" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">No Data</span>
+                </div>
+                <div class="last-update" id="lastUpdate">
+                    Last updated: --
+                </div>
+            </div>
+        </header>
+
+        <!-- Upload Modal -->
+        <div class="modal" id="uploadModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Upload Energy Data</h2>
+                    <button class="modal-close" id="closeModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="upload-zone" id="uploadZone">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <p>Drag & drop your CSV file here</p>
+                        <span>or click to browse</span>
+                        <input type="file" id="fileInput" accept=".csv" hidden>
+                    </div>
+                    <div class="upload-info">
+                        <h4>Required Format:</h4>
+                        <code>timestamp, consumption</code>
+                        <p>Example: 2024-01-01 00:00, 125.5</p>
+                    </div>
+                    <div id="uploadStatus"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Content Container -->
+        <div class="page-container">
+
+            <!-- PAGE 1: Executive Overview -->
+            <section class="page active" id="page-executive">
+                <!-- KPI Cards Row -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon"><i class="fas fa-bolt"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Total Consumption</span>
+                            <span class="kpi-value" id="kpiTotalConsumption">--</span>
+                            <span class="kpi-unit">kWh</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon cost"><i class="fas fa-rupee-sign"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Estimated Cost</span>
+                            <span class="kpi-value" id="kpiEstimatedCost">--</span>
+                            <span class="kpi-unit">INR</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon forecast"><i class="fas fa-chart-line"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">7-Day Forecast</span>
+                            <span class="kpi-value" id="kpiForecast">--</span>
+                            <span class="kpi-unit">kWh</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon waste"><i class="fas fa-exclamation-circle"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Waste Events</span>
+                            <span class="kpi-value" id="kpiWasteEvents">--</span>
+                            <span class="kpi-unit">detected</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Health Score & Insights -->
+                <div class="dashboard-row">
+                    <div class="card health-score-card">
+                        <h3 class="card-title">Energy Health Score</h3>
+                        <div class="health-score-container">
+                            <div class="health-score-gauge" id="healthScoreGauge"></div>
+                            <div class="health-score-value" id="healthScoreValue">--</div>
+                            <div class="health-score-status" id="healthScoreStatus">No Data</div>
+                        </div>
+                        <div class="health-contributors" id="healthContributors">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                    <div class="card insights-card">
+                        <h3 class="card-title">Quick Insights</h3>
+                        <div class="insights-list" id="quickInsights">
+                            <p class="no-data">Upload data to see insights</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Charts -->
+                <div class="dashboard-row">
+                    <div class="card full-width">
+                        <h3 class="card-title">Consumption Trend</h3>
+                        <div class="chart-container" id="consumptionTrendChart"></div>
+                    </div>
+                </div>
+
+                <!-- Savings Opportunity -->
+                <div class="dashboard-row">
+                    <div class="card">
+                        <h3 class="card-title">
+                            <i class="fas fa-piggy-bank"></i>
+                            Savings Potential
+                        </h3>
+                        <div class="savings-highlight">
+                            <span class="savings-value" id="savingsPotential">--</span>
+                            <span class="savings-label">per month</span>
+                        </div>
+                        <p class="savings-description">Estimated savings from identified optimization opportunities</p>
+                    </div>
+                    <div class="card">
+                        <h3 class="card-title">
+                            <i class="fas fa-calendar-alt"></i>
+                            Data Period
+                        </h3>
+                        <div class="period-info" id="periodInfo">
+                            <p><strong>Start:</strong> <span id="periodStart">--</span></p>
+                            <p><strong>End:</strong> <span id="periodEnd">--</span></p>
+                            <p><strong>Data Points:</strong> <span id="dataPoints">--</span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 2: Consumption Intelligence -->
+            <section class="page" id="page-consumption">
+                <div class="card full-width">
+                    <h3 class="card-title">Hourly Consumption Pattern</h3>
+                    <div class="chart-container" id="hourlyPatternChart"></div>
+                </div>
+
+                <div class="dashboard-row">
+                    <div class="card">
+                        <h3 class="card-title">Daily Consumption</h3>
+                        <div class="chart-container" id="dailyPatternChart"></div>
+                    </div>
+                    <div class="card">
+                        <h3 class="card-title">Weekly Pattern</h3>
+                        <div class="chart-container" id="weeklyPatternChart"></div>
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <h3 class="card-title">Consumption Heatmap</h3>
+                    <div class="chart-container heatmap-container" id="consumptionHeatmap"></div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Statistics Summary</h3>
+                    <div class="stats-grid" id="statsSummary">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 3: Waste Detection -->
+            <section class="page" id="page-waste">
+                <div class="dashboard-row">
+                    <div class="kpi-card waste-kpi">
+                        <div class="kpi-icon danger"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Waste Events</span>
+                            <span class="kpi-value" id="wasteEventsCount">--</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon warning"><i class="fas fa-rupee-sign"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Waste Cost Impact</span>
+                            <span class="kpi-value" id="wasteCostImpact">--</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon info"><i class="fas fa-percentage"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Waste Rate</span>
+                            <span class="kpi-value" id="wasteRate">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <h3 class="card-title">Waste Timeline</h3>
+                    <div class="chart-container" id="wasteTimelineChart"></div>
+                </div>
+
+                <div class="dashboard-row">
+                    <div class="card">
+                        <h3 class="card-title">Waste by Type</h3>
+                        <div class="chart-container" id="wasteByTypeChart"></div>
+                    </div>
+                    <div class="card">
+                        <h3 class="card-title">Waste by Severity</h3>
+                        <div class="chart-container" id="wasteBySeverityChart"></div>
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <h3 class="card-title">Detected Events</h3>
+                    <div class="waste-events-list" id="wasteEventsList">
+                        <p class="no-data">No waste events detected</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 4: Forecasting Center -->
+            <section class="page" id="page-forecast">
+                <div class="forecast-controls">
+                    <select id="forecastDays" class="forecast-select">
+                        <option value="7">7 Days</option>
+                        <option value="14">14 Days</option>
+                        <option value="30">30 Days</option>
+                    </select>
+                    <button class="btn-primary" id="generateForecastBtn">
+                        <i class="fas fa-play"></i> Generate Forecast
+                    </button>
+                </div>
+
+                <div class="card full-width">
+                    <h3 class="card-title">Energy Forecast</h3>
+                    <div class="chart-container" id="forecastChart"></div>
+                </div>
+
+                <div class="dashboard-row">
+                    <div class="card">
+                        <h3 class="card-title">Forecast Statistics</h3>
+                        <div class="forecast-stats" id="forecastStats">
+                            <div class="stat-item">
+                                <span class="stat-label">Mean</span>
+                                <span class="stat-value" id="forecastMean">--</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Std Dev</span>
+                                <span class="stat-value" id="forecastStd">--</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Min</span>
+                                <span class="stat-value" id="forecastMin">--</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Max</span>
+                                <span class="stat-value" id="forecastMax">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="card-title">Model Information</h3>
+                        <div class="model-info" id="modelInfo">
+                            <p><strong>Model Type:</strong> Hybrid Ensemble</p>
+                            <p><strong>LSTM Weight:</strong> 60%</p>
+                            <p><strong>ARIMA Weight:</strong> 40%</p>
+                            <p><strong>Confidence Level:</strong> 85%</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <h3 class="card-title">Model Comparison</h3>
+                    <div class="chart-container" id="modelComparisonChart"></div>
+                </div>
+
+                <div class="card full-width">
+                    <h3 class="card-title">Feature Importance</h3>
+                    <div class="chart-container" id="featureImportanceChart"></div>
+                </div>
+            </section>
+
+            <!-- PAGE 5: Optimization Center -->
+            <section class="page" id="page-optimization">
+                <div class="dashboard-row">
+                    <div class="kpi-card savings-card">
+                        <div class="kpi-icon success"><i class="fas fa-piggy-bank"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Monthly Savings Potential</span>
+                            <span class="kpi-value" id="monthlySavings">--</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon success"><i class="fas fa-calendar-check"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Annual Savings Potential</span>
+                            <span class="kpi-value" id="annualSavings">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <h3 class="card-title">Savings Opportunities</h3>
+                    <div class="opportunities-list" id="opportunitiesList">
+                        <p class="no-data">Upload data to see opportunities</p>
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <h3 class="card-title">Cost Breakdown by Rate Period</h3>
+                    <div class="chart-container" id="costBreakdownChart"></div>
+                </div>
+
+                <div class="card full-width">
+                    <h3 class="card-title">Recommended Actions</h3>
+                    <div class="recommendations-list" id="recommendationsList">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <h3 class="card-title">Energy Saving Tips</h3>
+                    <div class="tips-grid" id="tipsGrid">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 WattWise | Energy Intelligence Platform</p>
+            <p class="footer-tagline">Transforming energy data into actionable insights</p>
+        </footer>
+    </main>
+
+    <script>
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+    </script>
+</body>
+</html>

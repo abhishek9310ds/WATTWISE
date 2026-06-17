@@ -1,10 +1,24 @@
-Flask
-gunicorn
-numpy
-pandas
-tensorflow
-statsmodels
-scikit-learn
-shap
-plotly
-openpyxl
+# WattWise - Energy Intelligence Platform
+# Python Requirements
+
+# Core Dependencies
+flask>=2.3.0
+werkzeug>=2.3.0
+numpy>=1.24.0
+pandas>=2.0.0
+
+# Optional for advanced features
+scipy>=1.10.0
+scikit-learn>=1.2.0
+
+# Database
+# sqlite3 is built-in
+
+# Visualization (optional)
+matplotlib>=3.7.0
+
+# Report generation
+reportlab>=4.0.0
+
+# Development
+python-dotenv>=1.0.0

@@ -1,8 +1,0 @@
-venv/
-vrnv/
-__pycache__/
-*.pyc
-.DS_Store
-uploads/
-*.db
-
